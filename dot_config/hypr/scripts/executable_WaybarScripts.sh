@@ -7,20 +7,10 @@
 # ==================================================
 # Launcher for the Waybar modules (file manager, terminal, btop, nvtop, nmtui).
 #
-# Defaults are resolved the same way the rest of the repo does it since the
-# configs moved to Lua:
-#   1. ~/.config/hypr/UserConfigs/user_defaults.lua  (your overrides)
-#   2. ~/.config/hypr/lua/user_defaults.lua          (shipped defaults)
-#   3. $TERMINAL / $FILE_MANAGER, then sensible fallbacks
-#
-# The old UserConfigs/01-UserDefaults.conf was removed together with the other
-# Hyprlang files, so this script must keep working when it is absent.
-
+# Default terminal and file manager.
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 hypr_dir="$config_home/hypr"
 scripts_dir="$hypr_dir/scripts"
-user_defaults="$hypr_dir/UserConfigs/user_defaults.lua"
-system_defaults="$hypr_dir/lua/user_defaults.lua"
 iDIR="$config_home/swaync/images"
 
 notify_msg() {
@@ -33,25 +23,8 @@ notify_msg() {
   fi
 }
 
-# read_lua_default <key> <file>: value of KOOLDOTS_DEFAULTS.<key>, if set
-read_lua_default() {
-  local key="$1" file="$2"
-  [[ -f "$file" ]] || return 0
-  sed -nE "s/^[[:space:]]*KOOLDOTS_DEFAULTS\\.${key}[[:space:]]*=[[:space:]]*[\"']([^\"']*)[\"'].*/\\1/p" "$file" | tail -n1
-}
-
-# resolve_default <key> <env-fallback>: user override, then system default, then env
-resolve_default() {
-  local key="$1" fallback="$2" value=""
-  value="$(read_lua_default "$key" "$user_defaults")"
-  [[ -z "$value" ]] && value="$(read_lua_default "$key" "$system_defaults")"
-  [[ -z "$value" ]] && value="$fallback"
-  printf '%s' "$value"
-}
-
-term="$(resolve_default term "${TERMINAL:-}")"
-term="${term:-kitty}"
-files="$(resolve_default files "${FILE_MANAGER:-}")"
+term="kitty"
+files="thunar"
 
 # Terminal-backed actions. Prefers LaunchTerminal.sh, which knows the payload
 # syntax of each terminal and falls back through the installed ones; the inline
@@ -75,7 +48,7 @@ launch_files() {
     return $?
   fi
   if [[ -z "$files" ]]; then
-    notify_msg low "Set KOOLDOTS_DEFAULTS.files in UserConfigs/user_defaults.lua or install a default file manager."
+    notify_msg low "No file manager configured (files= in WaybarScripts.sh)."
     return 1
   fi
   eval "$files &"
@@ -105,6 +78,6 @@ case "${1:-}" in
   echo "--term       : Launch a term window"
   echo "--files      : Launch a file manager"
   echo
-  echo "Defaults come from UserConfigs/user_defaults.lua (KOOLDOTS_DEFAULTS.term / .files)"
+  echo "Defaults are set at the top of WaybarScripts.sh (term / files)"
   ;;
 esac

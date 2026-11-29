@@ -332,26 +332,8 @@ run_wallust_with_config() {
 apply_hypr_border_fallback() {
   command -v hyprctl >/dev/null 2>&1 || return 0
 
-  hyprctl eval '
-    local home = os.getenv("HOME") or ""
-    local ok = pcall(dofile, home .. "/.config/hypr/UserConfigs/user_decorations.lua")
-    if not ok then pcall(dofile, home .. "/.config/hypr/lua/decorations.lua") end
-    local hok, helper = pcall(dofile, home .. "/.config/hypr/lua/user_decorations_helper.lua")
-    if hok and helper and helper.load_wallust_colors then
-      local wallust = helper.load_wallust_colors(home .. "/.config/hypr/wallust/wallust-hyprland.conf")
-      if wallust then
-        local c12 = wallust.color12 or "rgba(8db4ffff)"
-        local c10 = wallust.color10 or "rgba(5f6578ff)"
-        local c15 = wallust.color15 or c12
-        local c0  = wallust.color0  or "rgba(0f111aff)"
-        hl.config({
-          general = { col = { active_border = c12, inactive_border = c10 } },
-          decoration = { shadow = { color = c12, color_inactive = c10 } },
-          group = { col = { border_active = c15 }, groupbar = { col = { active = c0 } } }
-        })
-      end
-    end
-  ' >/dev/null 2>&1 || true
+  # apply_wallust_colors() is defined in hyprland.lua.
+  hyprctl eval 'if apply_wallust_colors then apply_wallust_colors() end' >/dev/null 2>&1 || true
 }
 
 # Apply Hyprland updates immediately using native Lua hl.config socket evaluation (~9ms).
