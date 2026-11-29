@@ -9,7 +9,6 @@
 # This avoids global layout mutations and keeps workspace-specific rules intact.
 
 notif="${XDG_CONFIG_HOME:-$HOME/.config}/swaync/images/ja.png"
-persist_layout_script="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/PersistWorkspaceLayout.sh"
 layouts=(master dwindle scrolling monocle)
 quiet_mode=0
 
@@ -40,16 +39,6 @@ wait_for_layout() {
 
   printf '%s\n' "$actual"
   return 1
-}
-
-persist_current_workspace_layout() {
-  local target_layout="$1"
-
-  if [[ ! -x "$persist_layout_script" ]]; then
-    return 0
-  fi
-
-  "$persist_layout_script" --quiet --layout "$target_layout" >/dev/null 2>&1 || true
 }
 
 get_active_workspace_json() {
@@ -193,7 +182,6 @@ set_layout() {
 
   actual="$(wait_for_layout "$target")"
   if [[ "$actual" == "$target" ]]; then
-    persist_current_workspace_layout "$target"
     if [[ "$quiet_mode" -eq 0 ]]; then
       notify-send -e -u low -i "$notif" " ${actual^} Layout · WS ${workspace_label}${monitor_name:+ @ ${monitor_name}}"
     fi
