@@ -1,0 +1,8 @@
+# Wallpapers stay a real git checkout. chezmoi clones them on a new machine;
+# `chezmoi apply --refresh-externals` pulls updates. Hosts outside the
+# desktop gating in .chezmoiignore skip it.
+["Pictures/wallpapers"]
+    type = "git-repo"
+    url = "https://github.com/LinuxBeginnings/Wallpaper-Bank.git"
+    clone.args = ["--depth", "1"]
+    pull.args = ["--ff-only"]

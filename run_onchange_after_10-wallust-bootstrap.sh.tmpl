@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+{{ if eq .chezmoi.hostname "Freya" -}}
+# Seed the wallpaper and wallust output on a fresh machine, so rofi/waybar
+# colour imports exist before the first login. KooL's initial-boot.sh does
+# the rest (gsettings, awww, WallustSwww.sh) on first login. Never touches an
+# existing wallpaper choice.
+set -euo pipefail
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+default="$HOME/Pictures/wallpapers/wallpapers/Dynamic-Wallpapers/Dark/Fuji-Dark.png"
+current="$cfg/hypr/wallpaper_effects/.wallpaper_current"
+
+if [ ! -f "$current" ]; then
+  # Wallpaper-Bank follows upstream: fall back to any image if the default moved.
+  if [ ! -f "$default" ]; then
+    default="$(find "$HOME/Pictures/wallpapers" -type f \( -name '*.png' -o -name '*.jpg' \) -not -path '*/.git/*' 2>/dev/null | sort | head -n 1)"
+  fi
+  if [ -z "$default" ]; then
+    echo "no wallpaper found, skipping colour bootstrap" >&2
+    exit 0
+  fi
+  mkdir -p "$(dirname "$current")"
+  cp "$default" "$current"
+fi
+
+targets=(
+  "$cfg/hypr/wallust/wallust-hyprland.conf"
+  "$cfg/hypr/rofi/wallust/colors-rofi.rasi"
+  "$cfg/hypr/waybar/wallust/colors-waybar.css"
+  "$cfg/quickshell/qml_color.json"
+  "$cfg/cava/config"
+  "$cfg/kitty/kitty-themes/01-Wallust.conf"
+)
+for t in "${targets[@]}"; do
+  if [ ! -f "$t" ]; then
+    command -v wallust >/dev/null || { echo "wallust not installed, skipping colour bootstrap" >&2; exit 0; }
+    wallust run -s -q --templates-dir "$cfg/hypr/wallust/templates" -C "$cfg/hypr/wallust/wallust.toml" "$current"
+    wallust run -s -q --templates-dir "$cfg/hypr/wallust/templates" -C "$cfg/hypr/wallust/wallust-kitty.toml" "$current"
+    break
+  fi
+done
+{{ end -}}
