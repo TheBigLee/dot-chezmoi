@@ -353,10 +353,9 @@ if [ "${HYPR_FULL_RELOAD_ON_WALLPAPER:-0}" = "1" ] || [ "${KOOLDOTS_FULL_RELOAD_
   reload_hypr_preserve_layout
 fi
 
+# Only the v3 kitty config is shipped (wallust 3.x); run_wallust_with_config
+# uses $wallust_kitty_args from WallustConfig.sh when they are set.
 kitty_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/wallust/wallust-kitty.toml"
-if [ "${#wallust_kitty_args[@]}" -gt 0 ]; then
-  kitty_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/wallust/wallust-kitty-v4.toml"
-fi
 (
   if [ -f "$kitty_cfg" ]; then
     run_wallust_with_config "$kitty_cfg"
@@ -364,7 +363,7 @@ fi
 
   # Reload kitty colors when wallpaper-based theme is active.
   # Use SIGUSR1 directly to avoid extra latency from kitty remote-control calls.
-  kitty_wallust_theme="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserConfigs/kitty-themes/01-Wallust.conf"
+  kitty_wallust_theme="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty-themes/01-Wallust.conf"
   if [ -s "$kitty_wallust_theme" ]; then
     if pidof kitty >/dev/null 2>&1; then
       for pid in $(pidof kitty); do

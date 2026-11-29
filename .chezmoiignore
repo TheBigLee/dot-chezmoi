@@ -7,7 +7,7 @@ dot_config/nvim/lazy-lock.json
 .config/hypr/waybar/wallust/colors-waybar.css
 .config/quickshell/qml_color.json
 .config/cava/config
-.config/hypr/UserConfigs/kitty-themes/01-Wallust.conf
+.config/kitty/kitty-themes/01-Wallust.conf
 
 # Runtime state, backups, leftovers
 .config/hypr/wallpaper_effects

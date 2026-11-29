@@ -58,7 +58,6 @@ hl.env("GDK_SCALE", "1")
 hl.env("GSK_RENDERER", "ngl")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
-hl.env("KITTY_CONFIG_DIRECTORY", hypr .. "/UserConfigs")
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("NVD_BACKEND", "direct")
@@ -341,8 +340,8 @@ end
 local startup = {
   "$HOME/.config/hypr/initial-boot.sh",
   "sleep 1; $HOME/.config/hypr/scripts/WallpaperDaemon.sh && $HOME/.config/hypr/scripts/WaybarStartup.sh",
-  "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP KITTY_CONFIG_DIRECTORY",
-  "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP KITTY_CONFIG_DIRECTORY",
+  "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
+  "systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
   "$HOME/.config/hypr/scripts/Polkit.sh",
   "nm-applet",
   "systemctl --user start swaync.service || swaync",
