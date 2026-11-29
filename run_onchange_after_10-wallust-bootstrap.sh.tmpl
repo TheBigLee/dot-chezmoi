@@ -10,6 +10,14 @@ default="$HOME/Pictures/wallpapers/wallpapers/Dynamic-Wallpapers/Dark/Fuji-Dark.
 current="$cfg/hypr/wallpaper_effects/.wallpaper_current"
 
 if [ ! -f "$current" ]; then
+  # Wallpaper-Bank follows upstream: fall back to any image if the default moved.
+  if [ ! -f "$default" ]; then
+    default="$(find "$HOME/Pictures/wallpapers" -type f \( -name '*.png' -o -name '*.jpg' \) -not -path '*/.git/*' 2>/dev/null | sort | head -n 1)"
+  fi
+  if [ -z "$default" ]; then
+    echo "no wallpaper found, skipping colour bootstrap" >&2
+    exit 0
+  fi
   mkdir -p "$(dirname "$current")"
   cp "$default" "$current"
 fi

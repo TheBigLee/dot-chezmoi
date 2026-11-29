@@ -269,10 +269,18 @@ def _extract_lua_bind_calls(text):
     calls = _find_lua_calls(text, ["bind", "bindm", "hl.bind"])
     for fn, args_text in calls:
         args = _split_lua_args(args_text)
-        if len(args) < 2:
+        if not args:
             continue
-        mods = _parse_lua_string(args[0])
-        key = _parse_lua_string(args[1])
+        first = _parse_lua_string(args[0])
+        if fn == "hl.bind" and first is not None:
+            # Flat config form: hl.bind("SUPER + SHIFT + K", action, opts)
+            parts = [x.strip() for x in first.split(" + ")]
+            mods, key = " ".join(parts[:-1]), parts[-1]
+        else:
+            if len(args) < 2:
+                continue
+            mods = first
+            key = _parse_lua_string(args[1])
         if mods is None or key is None:
             continue
         description = None
