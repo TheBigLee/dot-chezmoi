@@ -48,13 +48,45 @@ fi
 
 # Rate limits (Claude.ai subscription only; absent for API users)
 five_hour_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
+five_hour_reset=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 seven_day_pct=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+seven_day_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
+
+# Helper: format seconds-remaining until a unix epoch as "Xd Yh Zm" (drops leading zero units)
+format_remaining() {
+  local epoch="$1"
+  local now diff d h m
+  now=$(date +%s)
+  diff=$((epoch - now))
+  if [ "$diff" -le 0 ]; then
+    echo "0m"
+    return
+  fi
+  d=$((diff / 86400))
+  h=$(((diff % 86400) / 3600))
+  m=$(((diff % 3600) / 60))
+  if [ "$d" -gt 0 ]; then
+    printf '%dd %dh %dm' "$d" "$h" "$m"
+  elif [ "$h" -gt 0 ]; then
+    printf '%dh %dm' "$h" "$m"
+  else
+    printf '%dm' "$m"
+  fi
+}
+
 rate_parts=""
 if [ -n "$five_hour_pct" ]; then
-  rate_parts="5h:$(make_bar "$five_hour_pct")"
+  five_hour_str="5h:$(make_bar "$five_hour_pct")"
+  if [ -n "$five_hour_reset" ]; then
+    five_hour_str="$five_hour_str (in $(format_remaining "$five_hour_reset"))"
+  fi
+  rate_parts="$five_hour_str"
 fi
 if [ -n "$seven_day_pct" ]; then
   seven_day_str="7d:$(make_bar "$seven_day_pct")"
+  if [ -n "$seven_day_reset" ]; then
+    seven_day_str="$seven_day_str (in $(format_remaining "$seven_day_reset"))"
+  fi
   if [ -n "$rate_parts" ]; then
     rate_parts="$rate_parts $seven_day_str"
   else

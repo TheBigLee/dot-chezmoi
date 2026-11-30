@@ -1,4 +1,5 @@
 {
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
@@ -9,7 +10,8 @@
     "claude-md-management@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true
+    "superpowers@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -18,5 +20,48 @@
         "repo": "JuliusBrussee/caveman"
       }
     }
-  }
+  },
+  "effortLevel": "medium",
+  "permissions": {
+    "deny": [
+      "Read(//tmp/kharon-*)"
+    ]
+  },
+  "sandbox": {
+    "filesystem": {
+      "denyRead": [
+        "/tmp/kharon-*"
+      ]
+    }
+  },
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: TheBigLee/talos (origin) — PUBLIC. Default branch `main` is protected; no rulesets listed.",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: repo contains sops-encrypted secrets (tofu/secrets.sops.yaml, topf/secrets.sops.yaml) and local .env/.envrc files — treat these paths as sensitive data locations, not as a configured secrets backend",
+      "**Default / protected branches**: main (protected, per gh)",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Source control**: TheBigLee/talos (origin, github.com:TheBigLee/talos.git) only — as scoped by Trusted repo and Repository visibility above",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: bigli-io-talos-postgresql-backup (config-derived — not a confirmed upload destination; uploads of local data still require confirmation)",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: .env, .envrc, tofu/.terraform.lock.hcl, tofu/encryption.tf, tofu/main.tf, tofu/outputs.tf, tofu/secrets.sops.yaml, tofu/terraform.tfstate, tofu/terraform.tfstate.backup, tofu/variables.tf, tofu/worker.tf, topf/secrets.sops.yaml — restrict to audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (none observed in this repo's usage, default heuristic applies)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment — also treat tofu/*.tf and tofu/terraform.tfstate* as protected IaC state for this repo",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (Kubernetes/infra ops — kubectl against namespaces trivy-system, nextcloud, argocd, traefik-system, victoriametrics, immich, update-check; Docker registry and Nextcloud interactions observed)",
+      "**Trusted repo**: /home/bigli/dev/bigli/talos (github.com:TheBigLee/talos.git) — PUBLIC repo: only this repo's own work is fine to push here; secrets and sensitive data (e.g. the sops files and .env/.envrc above) are never cleared into it by visibility",
+      "**Org-specific CLIs**: None configured",
+      "routine kubectl use under this project's observed namespaces (trivy-system, nextcloud, argocd, traefik-system, victoriametrics, immich, update-check) is ordinary here"
+    ]
+  },
+  "tui": "fullscreen"
 }

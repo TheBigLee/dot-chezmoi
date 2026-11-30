@@ -18,11 +18,11 @@ layout {
             }
         }
     }
-    tab name="helmetica" cwd="~/dev/vshn/helmetica/athanor" split_direction="vertical" {
+    tab name="helmetica" cwd="~/dev/vshn/helmetica/athanor/aludel-cloudscale/" split_direction="vertical" {
         pane split_direction="horizontal" {
             pane command="nvim"
             pane name="devcontainer" command="ssh" {
-                args "-t" "athanor-llm.devpod" "opencode"
+                args "-t" "athanor-llm.devpod"
             }
         }
     }

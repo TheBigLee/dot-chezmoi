@@ -1,14 +1,8 @@
-export PATH="$PATH:$HOME/.local/bin"
-export PATH="$PATH:$HOME/go/bin"
+#if [ -z "${DISPLAY}" ] && [ "${XDG_VTNR}" -eq 1 ]; then
+#       Hyprland 
+#fi
 
-if [[ -d $HOME/.lmstudio/bin ]]; then
-  # Added by LM Studio CLI (lms)
-  export PATH="$PATH:/home/bigli/.lmstudio/bin"
-  # End of LM Studio CLI section
-fi
-
-if [[ -d $HOME/.pyenv ]]; then
-  export PYENV_ROOT="$HOME/.pyenv"
-  export PATH="$PYENV_ROOT/bin:$PATH"
-  eval "$(pyenv init --path)"
+# Source /etc/profile to ensure system paths (e.g. flatpak) are available
+if [ -f /etc/profile ]; then
+    source /etc/profile
 fi

@@ -65,19 +65,21 @@ compdef kubecolor=kubectl
 # krew path
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
-# Load aliases from cluster repo.
-if [[ -d ${CLUSTER_BASE_DIR:-${HOME}/dev/vshn/openshift4-clusters} ]]; then
-  for ALIAS in ${CLUSTER_BASE_DIR:-${HOME}/dev/vshn/openshift4-clusters}/.aliases/*; do
-    source ${ALIAS}
-  done
-fi
+# local bin
+export PATH="$HOME/.local/bin:$PATH"
 
-export CLUSTER_BASE_DIR=${HOME}/dev/vshn/openshift4-clusters
+# local go bin
+export PATH="$HOME/go/bin:$PATH"
+
+source <(kharon completion zsh)
+
 export COMMODORE_API_URL="https://api.syn.vshn.net"
 
 export KUBE_EDITOR="nvim"
 
 eval "$(zoxide init zsh)"
+
+export PATH="$HOME/projects/provision-machines/deploys/development_tools/ai_agent_devcontainer/files:$PATH"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh

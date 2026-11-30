@@ -20,26 +20,14 @@ layout {
     }
     tab name="appcat" cwd="~/dev/vshn/appcat/schedar-devcontainer/appcat" split_direction="vertical" {
         pane split_direction="horizontal" {
-          pane command="nvim"
-          pane command="claude"
-        }
-        pane split_direction="horizontal" {
-            pane command="lazygit"
-            pane name="devcontainer" command="ssh" {
-                args "-t" "schedar-devcontainer.devpod" "cd /workspaces/schedar-devcontainer/appcat"
-            }
+            pane command="nvim"
+            pane command="claude"
         }
     }
     tab name="component" cwd="~/dev/vshn/appcat/schedar-devcontainer/component-appcat" split_direction="vertical" {
         pane split_direction="horizontal" {
-          pane command="nvim"
-          pane command="claude"
-        }
-        pane split_direction="horizontal" {
-            pane command="lazygit"
-            pane name="devcontainer" command="ssh" {
-                args "-t" "schedar-devcontainer.devpod" "cd /workspaces/schedar-devcontainer/component-appcat"
-            }
+            pane command="nvim"
+            pane command="claude"
         }
     }
     tab name="o4c" cwd="~/dev/vshn/openshift4-clusters"

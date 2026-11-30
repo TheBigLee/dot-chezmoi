@@ -33,6 +33,7 @@
   typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
     os_icon                 # os identifier
     dir                     # current directory
+    jj                      # jujutsu status (replaces vcs inside jj repos)
     vcs                     # git status
     # prompt_char           # prompt symbol
   )
@@ -363,8 +364,32 @@
   #
   # VCS_STATUS_* parameters are set by gitstatus plugin. See reference:
   # https://github.com/romkatv/gitstatus/blob/master/gitstatus.plugin.zsh.
+  # Walk up from $1 looking for a .jj directory. Prints the repo root, or nothing.
+  # Result is cached per-directory so the prompt does at most one walk per cd.
+  function _p9k_jj_root() {
+    emulate -L zsh
+    if [[ $_p9k_jj_cache_pwd == $PWD ]]; then
+      print -r -- $_p9k_jj_cache_root
+      return
+    fi
+    local dir=$PWD root=
+    while [[ -n $dir ]]; do
+      if [[ -d $dir/.jj ]]; then root=$dir; break; fi
+      dir=${dir%/*}
+    done
+    typeset -g _p9k_jj_cache_pwd=$PWD _p9k_jj_cache_root=$root
+    print -r -- $root
+  }
+
   function my_git_formatter() {
     emulate -L zsh
+
+    # Inside a jj repo git HEAD is detached at @- and every jj working-copy commit reads as
+    # dirt. Blank content hides the vcs segment; prompt_jj renders the real state instead.
+    if [[ -n "$(_p9k_jj_root)" ]]; then
+      typeset -g my_git_format=''
+      return
+    fi
 
     if [[ -n $P9K_CONTENT ]]; then
       # If P9K_CONTENT is not empty, use it. It's either "loading" or from vcs_info (not from
@@ -1625,6 +1650,55 @@
   # Type `p10k help segment` for documentation and a more sophisticated example.
   function prompt_example() {
     p10k segment -b 1 -f 3 -i '⭐' -t 'hello, %n'
+  }
+
+  # Jujutsu segment. Shows the nearest bookmark at or below @, the change id of @, and
+  # whether @ has edits. Renders nothing outside a jj repo.
+  #
+  # --ignore-working-copy is load-bearing: without it every prompt would snapshot the
+  # working copy and append an operation to the op log.
+  function prompt_jj() {
+    [[ -n "$(_p9k_jj_root)" ]] || return
+
+    local -a out
+    out=("${(@f)$(jj --ignore-working-copy --no-pager log --no-graph --color=never \
+      -r @ -T 'change_id.shortest(4) ++ "\n" ++ if(empty, "clean", "dirty") ++ "\n" ++ if(conflict, "conflict", "ok") ++ "\n" ++ commit_id ++ "\n"' 2>/dev/null)}")
+    [[ ${#out} -ge 4 ]] || return
+    local change=$out[1] dirty=$out[2] conflict=$out[3] commit=$out[4]
+
+    # Because we skip the snapshot, jj's own `empty` reflects the last snapshot rather than
+    # the files on disk. In a colocated repo we can ask git how the worktree compares to @'s
+    # recorded tree instead, which is accurate and doesn't touch the op log. Non-colocated
+    # repos fall back to the (possibly stale) jj answer.
+    if [[ -d $(_p9k_jj_root)/.git ]]; then
+      if git diff --quiet $commit -- . 2>/dev/null && \
+         [[ -z "$(git ls-files --others --exclude-standard 2>/dev/null | head -1)" ]]; then
+        dirty=clean
+      else
+        dirty=dirty
+      fi
+    fi
+
+    local bookmark
+    bookmark="$(jj --ignore-working-copy --no-pager log --no-graph --color=never \
+      -r 'heads(::@ & bookmarks())' -T 'bookmarks.join(",")' 2>/dev/null)"
+
+    # Conflicts anywhere between the trunk and @ are the thing you most want to notice.
+    local stack_conflict
+    stack_conflict="$(jj --ignore-working-copy --no-pager log --no-graph --color=never \
+      -r 'trunk()..@ & conflicts()' -T '"x"' 2>/dev/null)"
+
+    local text=${bookmark:-detached}
+    text+=" @${change}"
+    [[ $dirty == dirty ]] && text+=' *'
+    [[ $conflict == conflict || -n $stack_conflict ]] && text+=' ✗'
+
+    # Red on conflict, yellow when @ has edits, green when clean.
+    local color=2
+    [[ $dirty == dirty ]] && color=3
+    [[ $conflict == conflict || -n $stack_conflict ]] && color=1
+
+    p10k segment -f $color -i '❖' -t "${text//\%/%%}"
   }
 
   # User-defined prompt segments may optionally provide an instant_prompt_* function. Its job
