@@ -26,8 +26,8 @@ dot_config/nvim/lazy-lock.json
 .config/wlogout/themes/sekiro
 .config/wlogout/themes/silvia
 
-# Desktop config is Freya-only until Thor's state is captured.
-{{ if ne .chezmoi.hostname "Freya" }}
+# Desktop config is for the Hyprland machines only.
+{{ if not (or (eq .chezmoi.hostname "Freya") (eq .chezmoi.hostname "Thor")) }}
 .config/hypr
 .config/quickshell
 .config/swaync
