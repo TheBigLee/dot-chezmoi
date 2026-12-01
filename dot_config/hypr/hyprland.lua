@@ -314,6 +314,10 @@ if host == "Freya" then
   hl.on("monitor.removed", function() apply_layout(true) end)
   hl.bind("switch:on:Lid Switch", function() apply_layout(true) end)
   hl.bind("switch:off:Lid Switch", function() apply_layout(true) end)
+elseif host == "Thor" then
+  -- Alienware AW3423DWF ultrawide. 59.97 Hz as before the migration; the
+  -- panel also does 3440x1440@164.90.
+  hl.monitor({ output = "DP-3", mode = "3440x1440@59.97", position = "0x0", scale = "1" })
 end
 
 -- ---------------------------------------------------------------- keybinds, rules
