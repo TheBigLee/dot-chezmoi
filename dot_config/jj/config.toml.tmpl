@@ -1,0 +1,40 @@
+"$schema" = "https://jj-vcs.github.io/jj/latest/config-schema.json"
+
+[user]
+name = {{ onepasswordRead "op://Private/Git identity/name" | quote }}
+email = {{ onepasswordRead "op://Private/Git identity/email" | quote }}
+
+[ui]
+editor = "nvim"
+default-command = "status"
+diff-formatter = ":git"
+conflict-marker-style = "diff"
+pager = "less -FRX"
+
+[templates]
+# git alias `ci = commit -s`: add Signed-off-by to every commit description
+commit_trailers = "format_signed_off_by_trailer(self)"
+
+[git]
+# jj equivalent of push.autoSetupRemote / fetch --prune
+auto-local-bookmark = false
+private-commits = "description(glob:'wip:*') | description(glob:'private:*')"
+
+[signing]
+behavior = "own"
+backend = "gpg"
+key = {{ onepasswordRead "op://Private/Git identity/signing_key" | quote }}
+
+[revset-aliases]
+# your work not yet on a remote bookmark
+"mine" = "mutable() & mine()"
+"stack" = "ancestors(reachable(@, mutable()), 20)"
+"closest_bookmark(to)" = "heads(::to & bookmarks())"
+
+[aliases]
+l = ["log", "-r", "stack"]
+la = ["log", "-r", "all()"]
+s = ["status"]
+d = ["diff"]
+ds = ["diff", "--stat"]
+tug = ["bookmark", "move", "--from", "closest_bookmark(@-)", "--to", "@-"]

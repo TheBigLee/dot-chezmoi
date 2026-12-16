@@ -473,6 +473,14 @@ hl.window_rule({
   name = "Viewer (tag)",
   opacity = "0.82 0.75",
 })
+-- Image viewers keep the viewer float/center but stay fully opaque, focused or
+-- not (override: ignore the global inactive_opacity too). After the tag rule
+-- so it wins.
+hl.window_rule({
+  match = { class = "^(eog|org.gnome.Loupe)$" },
+  name = "opacity-image-viewers",
+  opacity = "1 override 1 override",
+})
 hl.window_rule({ center = true, float = true, match = { tag = "KooL-Settings" }, name = "KooL Settings (tag)" })
 hl.window_rule({
   match = { tag = "multimedia_video" },
