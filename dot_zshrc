@@ -27,6 +27,12 @@ then
   source ~/.zshrc.private
 fi
 
+# 1Password CLI shell plugins (credentials for gh, aws, etc. come from 1Password)
+if [[ -r ~/.config/op/plugins.sh ]]
+then
+  source ~/.config/op/plugins.sh
+fi
+
 # shortcut to this dotfiles path is $ZSH
 export ZSH=$HOME/.zsh
 
