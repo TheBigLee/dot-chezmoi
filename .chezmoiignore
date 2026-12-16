@@ -46,4 +46,5 @@ dot_config/nvim/lazy-lock.json
 .config/systemd/user/hyprpolkitagent.service.d
 .config/systemd/user/graphical-session.target.wants
 Pictures/wallpapers
+.thunderbird
 {{ end }}
